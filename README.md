@@ -12,11 +12,7 @@ An end-to-end Machine Learning web application that predicts the likelihood of h
 ## 🌐 Live Demo
 
 🔗 **Streamlit App:**  
-**(Add your Streamlit Live URL here after deployment)**
-
-Example:
-
-https://heart-disease-prediction.streamlit.app
+**https://heart-disease-risk-predictor-by-nazmul-hosen.streamlit.app/**
 
 ---
 
@@ -211,7 +207,7 @@ Heart-Disease-Prediction/
 Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/Heart-Disease-Prediction.git
+git clone https://github.com/YOUR_USERNAME/Heart-Disease-Predictor.git
 ```
 
 Move into the project folder
