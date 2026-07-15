@@ -242,26 +242,6 @@ The application provides an interactive interface where users can:
 
 ---
 
-# 📷 Application Screenshots
-
-## Home Page
-
-![Home](screenshots/home.png)
-
----
-
-## Prediction
-
-![Prediction](screenshots/prediction.png)
-
----
-
-## Result
-
-![Result](screenshots/result.png)
-
----
-
 # 📦 Model Files
 
 The deployed application uses:
@@ -315,9 +295,9 @@ Bachelor of Science in Information and Communication Engineering
 
 Daffodil International University
 
-GitHub: https://github.com/YOUR_USERNAME
+GitHub: https://github.com/Nextronix-083
 
-LinkedIn: https://linkedin.com/in/YOUR_PROFILE
+LinkedIn: www.linkedin.com/in/mnazmulhosen
 
 ---
 
