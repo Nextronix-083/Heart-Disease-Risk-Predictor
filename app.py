@@ -1,6 +1,7 @@
 import os
 import pickle
 import numpy as np
+import pandas as pd
 import streamlit as str
 
 # -------------------------------------------------------------
@@ -28,27 +29,22 @@ str.markdown(
 # -------------------------------------------------------------
 # 2. Helper Functions (Loading Model & Scaler)
 # -------------------------------------------------------------
-@str.cache_resource
 def load_assets():
     """Loads the trained machine learning model and scaler from the directory."""
     model_path = "heart_model.pkl"
     scaler_path = "scaler.pkl"
 
-    loaded_model = None
-    loaded_scaler = None
+    # Strict check: If files physically aren't there, raise an exception immediately
+    if not os.path.exists(model_path) or not os.path.exists(scaler_path):
+        raise FileNotFoundError("Artifact files are missing from the current workspace path.")
 
-    if os.path.exists(model_path):
-        with open(model_path, "rb") as file:
-            loaded_model = pickle.load(file)
-            
-    if os.path.exists(scaler_path):
-        with open(scaler_path, "rb") as file:
-            loaded_scaler = pickle.load(file)
+    with open(model_path, "rb") as model_file:
+        loaded_model = pickle.load(model_file)
+        
+    with open(scaler_path, "rb") as scaler_file:
+        loaded_scaler = pickle.load(scaler_file)
 
     return loaded_model, loaded_scaler
-
-# Load both assets at application initialization
-model, scaler = load_assets()
 
 # -------------------------------------------------------------
 # 3. Sidebar Inputs (Matching features: age, sex, cp, trestbps, chol, etc.)
@@ -103,16 +99,18 @@ str.info(
 
 # Main prediction interface trigger button
 if str.button("📊 Analyze & Predict Risk", type="primary"):
-    if model is None or scaler is None:
-        str.warning("⚠️ Model or Scaler artifact missing! Make sure both `heart_model.pkl` and `scaler.pkl` are in the same directory as this script.")
-    else:
-        # Construct feature array accurately mapping to the exact order of features
-        features = np.array([[age, sex, cp, trestbps, chol, fbs, restecg, thalach, exang, oldpeak, slope, ca, thal]])
+    try:
+        # Load assets on click validation loop
+        model, scaler = load_assets()
+        
+        # Build the exact feature structure map using a Dataframe to prevent feature name mismatch warnings
+        feature_names = ['age', 'sex', 'cp', 'trestbps', 'chol', 'fbs', 'restecg', 'thalach', 'exang', 'oldpeak', 'slope', 'ca', 'thal']
+        input_data = pd.DataFrame([[age, sex, cp, trestbps, chol, fbs, restecg, thalach, exang, oldpeak, slope, ca, thal]], columns=feature_names)
 
-        # Scale the features using the imported scaler transformation matrix
-        scaled_features = scaler.transform(features)
+        # Scale features using your pipeline parameters
+        scaled_features = scaler.transform(input_data)
 
-        # Execute classification
+        # Execute classification matrix
         prediction = int(model.predict(scaled_features)[0])
         prediction_proba = model.predict_proba(scaled_features)[0]
 
@@ -132,3 +130,8 @@ if str.button("📊 Analyze & Predict Risk", type="primary"):
         str.write(f"- Probabilistic calculation of Normal (Class 0): `{prediction_proba[0]*100:.2f}%`")
         str.write(f"- Probabilistic calculation of Heart Disease (Class 1): `{prediction_proba[1]*100:.2f}%`")
         str.markdown("</div>", unsafe_allow_html=True)
+        
+    except FileNotFoundError:
+        str.error("⚠️ **Artifact Error:** Could not find `heart_model.pkl` or `scaler.pkl`. Verify their placement in the main repository branch root directory.")
+    except Exception as e:
+        str.error(f"⚠️ **Runtime Uncaught Execution Error:** {str(e)}")
